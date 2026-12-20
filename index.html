@@ -572,6 +572,31 @@ html.en .pt .en{display:inline;font:500 15px/1 var(--sans);letter-spacing:.02em;
 /* 영어 이름은 한 줄에 */
 html.en .id h1,html.en .hero .id h1{letter-spacing:.04em;padding-left:.04em;font-size:clamp(36px,6vw,72px);white-space:nowrap}
 html.en .id .tag{letter-spacing:.04em;padding-left:.04em}
+
+/* ---------- 언어 메뉴 (KO ▾) ---------- */
+.lm{position:relative;flex:none}
+.lm-b{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;height:44px;padding:0 2px;cursor:pointer;font:500 13px/1 var(--sans);letter-spacing:.04em;color:inherit}
+.lm-b svg{width:10px;height:6px;opacity:.7}
+.lm-b:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.lm-l{position:absolute;top:calc(100% + 4px);right:-8px;min-width:148px;margin:0;padding:6px 0;list-style:none;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(31,31,29,.12);z-index:50}
+.lm-l[hidden]{display:none}
+.lm-l button{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;min-height:42px;padding:0 16px;cursor:pointer;font:400 14px/1 var(--sans);color:var(--ink)}
+.lm-l button:hover,.lm-l button:focus-visible{background:#f3f1ea;color:var(--green)}
+.lm-l button[aria-checked=true]{font-weight:500;color:var(--green)}
+.lm-l button[aria-checked=true]:after{content:"";margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+/* ---------- 일본어·중국어 글꼴과 모양 ---------- */
+html:lang(ja){--serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+html:lang(zh-Hans){--serif:"Noto Serif SC","Songti SC",serif;--sans:"Noto Sans SC","PingFang SC",system-ui,sans-serif}
+html:lang(zh-Hant){--serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC","PingFang TC",system-ui,sans-serif}
+html.cjk .card b,html.cjk .row b,html.cjk .q cite i{font-style:normal!important}
+html.cjk .id h1,html.cjk .hero .id h1{letter-spacing:.14em;padding-left:.14em;font-size:clamp(44px,6.4vw,76px)}
+html.cjk .id .tag{letter-spacing:.12em;padding-left:.12em}
+html.cjk .bar nav a{font-size:14px!important}
+@media(max-width:480px){html.cjk .bar .logo{display:flex!important}html.cjk .bar .wrap{justify-content:space-between!important}html.cjk .bar nav a{font-size:13px!important}}
+html.cjk .q blockquote,html.cjk .about p.body,html.cjk .class p.desc,html.cjk .nt{word-break:normal;line-break:strict}
+/* 일본어는 낱말 단위로 줄바꿈 */
+html:lang(ja) .q blockquote,html:lang(ja) .about p.body,html:lang(ja) h2,html:lang(ja) .card b{word-break:auto-phrase}
 </style>
 </head>
 <body>
@@ -998,17 +1023,181 @@ function applyLang(l){
 /* 책 표지·편지 그림은 화면에 가까워질 때 풀기 */
 [].forEach.call(document.querySelectorAll(".cv img,.note img"),function(i){i.decoding="async";i.loading="lazy"});
 
-/* 언어 자동 선택: 방문자가 KO/EN을 고른 적이 없으면 브라우저 언어로 (한국어면 한국어, 그 밖은 영어) */
-window.__pickLang=function(langs){
-  var chosen=null;
-  try{chosen=(/[?&]lang=(en|ko)/.exec(location.search)||[])[1]||localStorage.getItem("lang")}catch(e){}
-  if(chosen)return chosen;
-  var first=String((langs&&langs[0])||"ko").toLowerCase();
-  return first.indexOf("ko")===0?"ko":"en";
-};
+
+/* ===== 일본어 · 중국어(간체 · 번체) ===== */
 (function(){
-  var l=window.__pickLang(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);
-  if(l!==LANG)applyLang(l);
+var EN0=EN;
+/* 사진 4장 순서: 옆모습 · 노트 정리 · 손글씨 · 강연 */
+var D={};
+D.ja={
+  about:"周縁に押しやられた存在とその物語に、身を傾けて生きています。",
+  quotes:[
+    {text:"共に解放されないのなら、\n私の自由は幻にすぎないと知っている。",book:"二人の恋人と暮らしています"},
+    {text:"自分の経験を話しただけなのに、世界がしゃっくりをした。いつのまにか私はフェミニストになっていた。",book:"あなたがずっと居心地悪くいてくれたらいい"},
+    {text:"書くことを通して、私は学んだ。\n人はいくつかのキーワードで固定されるものではなく、\n絶えず変わりつづける不確かな存在なのだと。",book:"あなたに書いてほしい"},
+    {text:"存在を縮こまらせる言葉ではなく、抱きしめる言葉のために、私はマイクを握る。",book:"隠れた言葉を探して"},
+    {text:"共に書くこととは、相手の情報ではなく、その人が語る物語と関係を結ぶこと。",book:"関係の言葉たち"},
+    {text:"たやすく助けを求められない人たちが、静かに崩れていく夜がなくなりますように。",book:"あのときも間違い、今も間違い",note:"台湾でのインタビューより"},
+    {text:"私はたしかに物語の変態だ。\n奇妙だからこそ美しい物語を愛する変態。\n世界から押しやられた物語を聞かせてとせがむ人。",book:"あなたは私の参考文献です"}
+  ],
+  credit:{"류한경":"Ryu Hangyeong"},
+  photoAlt:["横顔のホン・スンウン","床に座って古いノートを整理する様子","はがきに手書きで書く様子","講演する様子"],
+  pub:EN0.pub,
+  books:{"당신이 계속 불편하면 좋겠습니다":"あなたがずっと居心地悪くいてくれたらいい","당신이 글을 쓰면 좋겠습니다":"あなたに書いてほしい","두 명의 애인과 삽니다":"二人の恋人と暮らしています","숨은 말 찾기":"隠れた言葉を探して","관계의 말들":"関係の言葉たち","그때도 틀리고 지금도 틀리다":"あのときも間違い、今も間違い","당신은 나의 참고문헌입니다":"あなたは私の参考文献です","소녀들":"少女たち","우리는 밤마다 이야기가 되겠지":"私たちは夜ごと物語になるだろう"},
+  src:{"한국일보":"韓国日報","시사IN":"SisaIN","여성동아":"女性東亜","뉴스앤조이":"NEWSNJOY","한겨레":"ハンギョレ","한겨레21":"ハンギョレ21","경향신문":"京郷新聞","채널예스":"Channel YES","오마이뉴스":"オーマイニュース","여성신문":"女性新聞","일다":"イルダ"},
+  press:{"작가의 서재":"作家の書斎","‘민법이 정의한 가족’ 밖의 세 가족":"「民法が定める家族」の外にいる三つの家族","N개의 사랑 중 하나일 뿐":"N個の愛のうちの一つにすぎない","여성 문제 쉬쉬하는 한국교회에 균열 내려면":"女性問題に口をつぐむ韓国教会にひびを入れるには","일상에서 살아남기, 가장 급진적인 혁명":"日常を生き延びること、最もラディカルな革命","낙태죄의 숨은 죄인은 국가다":"堕胎罪の隠れた罪人は国家だ","독립잡지 '젊은여자' 창간 인터뷰":"独立雑誌『若い女』創刊インタビュー","홍승은의 소란한 문장":"ホン・スンウンの騒がしい文章","홍승은의 무해한 말들":"ホン・スンウンの無害な言葉たち","2030 #청년":"2030 #若者","홍승은의 페미니즘 책장":"ホン・スンウンのフェミニズム本棚","인문학카페36.5 질문교차로":"人文学カフェ36.5 問いの交差点"},
+  topics:"フェミニズムの書くこと · ケアとしての書くこと · フェミニズム · 他者の世界 · 正常性を疑う · 倫理的な乱雑さ",
+  places:"中学校・高校、大学、図書館、自治体、教員研修、書店、市民団体、映画祭など",
+  pnote:"このほか2016年から、韓国各地の書店・図書館・学校・団体で講演とワークショップを行ってきました。講演歴の全リストは、お問い合わせいただければお送りします。",
+  cafeTitle:"不確かな書くこと",
+  desc:"2013年から続く「不確かな書くこと」は、ただ一つの正しい書き方を求めません。自分と世界を丁寧にケアする方向へ、それぞれに合った書くことのかたちと時間、過程を、仲間とともに生きていきます。",
+  btn1:"書く会のカフェへ",btn2:"開催のお知らせを受け取る",
+  nh3:"講座のお知らせ",
+  empty:"書く会は年に3〜4回、不定期で開かれます。\nお知らせは通知を申し込んだ方に先にお送りし、インスタグラムでもご案内します。",
+  note:"人の体に生まれて、やさしさを伝えられる道具のひとつとして「書くこと」ができると学びました。そしてあなたの文章の中に、生と人と世界をありのままに見つめる光景を目にしました。こうして読みつづけ、書きつづけていけば、私たちがなぜ出会ったのか、もう少し詳しくわかるようになるでしょうか。\n\n少し傾いた人生を歓迎しながら、抵抗の手段として痛みや悲しみや憂うつを書きとめ、残りの人生を生きていく勇気をもらっています。悲しくて美しい、悲しいからこそ美しい物語の展示がつづいていくことを願う日です。\n\n2.28　ルミ",
+  noteAlt:"書く会で受け取った手書きの手紙",
+  lead:"原稿・寄稿・講演・講座のご相談は、メールでお送りください。",
+  copy:"メールアドレスをコピー",ig:"Instagramを見る",copied:"メールアドレスをコピーしました",copyFail:"長押ししてコピーしてください",
+  co:"（共著）"
+};
+D["zh-hans"]={
+  about:"我倾身靠近被边缘化的存在与他们的故事，这样生活着。",
+  quotes:[
+    {text:"如果不能一起获得解放，\n我知道我的自由不过是幻象。",book:"我和两个恋人一起生活"},
+    {text:"我只是说出了自己的经历，世界却打了个嗝。不知不觉间，我成了女性主义者。",book:"希望你一直感到不自在"},
+    {text:"通过书写，我学到了：\n人不会被几个关键词固定，\n而是不断变化、不确定的存在。",book:"希望你开始写作"},
+    {text:"不是为了让人蜷缩的话语，而是为了拥抱彼此的话语，我拿起麦克风。",book:"寻找隐藏的话语"},
+    {text:"一起书写，不是与对方的资料，而是与他讲述的故事建立关系。",book:"关系的话语"},
+    {text:"愿那些无法轻易开口求助的人，不再有默默崩溃的夜晚。",book:"那时也错，现在也错",note:"摘自台湾专访"},
+    {text:"我确实是个故事变态。\n一个热爱因奇异而美丽的故事的变态，\n一个缠着别人讲述被世界推开之故事的人。",book:"你是我的参考文献"}
+  ],
+  credit:{"류한경":"Ryu Hangyeong"},
+  photoAlt:["洪承银的侧脸","坐在地上整理旧笔记本","在明信片上手写","演讲中"],
+  pub:EN0.pub,
+  books:{"당신이 계속 불편하면 좋겠습니다":"希望你一直感到不自在","당신이 글을 쓰면 좋겠습니다":"希望你开始写作","두 명의 애인과 삽니다":"我和两个恋人一起生活","숨은 말 찾기":"寻找隐藏的话语","관계의 말들":"关系的话语","그때도 틀리고 지금도 틀리다":"那时也错，现在也错","당신은 나의 참고문헌입니다":"你是我的参考文献","소녀들":"少女们","우리는 밤마다 이야기가 되겠지":"我们每晚都会成为故事"},
+  src:{"한국일보":"韩国日报","시사IN":"SisaIN","여성동아":"女性东亚","뉴스앤조이":"NEWSNJOY","한겨레":"韩民族日报","한겨레21":"韩民族21","경향신문":"京乡新闻","채널예스":"Channel YES","오마이뉴스":"OhmyNews","여성신문":"女性新闻","일다":"ILDA"},
+  press:{"작가의 서재":"作家的书房","‘민법이 정의한 가족’ 밖의 세 가족":"“民法所定义的家庭”之外的三个家庭","N개의 사랑 중 하나일 뿐":"只是N种爱中的一种","여성 문제 쉬쉬하는 한국교회에 균열 내려면":"如何在对女性问题噤声的韩国教会中撬开裂缝","일상에서 살아남기, 가장 급진적인 혁명":"在日常中活下来，最激进的革命","낙태죄의 숨은 죄인은 국가다":"堕胎罪背后真正的罪人是国家","독립잡지 '젊은여자' 창간 인터뷰":"独立杂志《年轻女人》创刊专访","홍승은의 소란한 문장":"洪承银的喧闹句子","홍승은의 무해한 말들":"洪承银的无害之言","2030 #청년":"2030 #青年","홍승은의 페미니즘 책장":"洪承银的女性主义书架","인문학카페36.5 질문교차로":"人文学咖啡馆36.5 提问十字路口"},
+  topics:"女性主义写作 · 照护的写作 · 女性主义 · 他者的世界 · 质疑正常性 · 伦理的杂乱",
+  places:"初高中、大学、图书馆、地方政府、教师研修、书店、公民团体、电影节等",
+  pnote:"此外，自2016年起，在韩国各地的书店、图书馆、学校与团体举办讲座和工作坊。如需完整的讲座经历，欢迎来信索取。",
+  cafeTitle:"不确定的写作",
+  desc:"自2013年延续至今的“不确定的写作”，不追求唯一正确的写作方法。我们朝着细致照护自己与世界的方向，和同伴们一起活出适合各自的写作形态、节奏与过程。",
+  btn1:"前往写作小组社区",btn2:"订阅开课通知",
+  nh3:"课程通知",
+  empty:"写作小组每年不定期开设三到四次。\n开课通知会先发送给已订阅的朋友，并在Instagram上公布。",
+  note:"生而为人，我学到了“写作”是传递温柔的工具之一。而在你的文字里，我目睹了如实面对生活、面对人与世界的光景。如果我们继续这样读、这样写，是否就能更清楚地明白，我们为何会相遇？\n\n就这样，欢迎一个稍微倾斜的人生，把疼痛、悲伤与忧郁写下来作为抵抗的方式，从中得到度过余生的勇气。今天，我期盼着这场悲伤而美丽、因悲伤而美丽的故事展览能够继续下去。\n\n2.28　鲁米",
+  noteAlt:"在写作小组收到的手写信",
+  lead:"约稿、投稿、讲座与课程，欢迎来信联系。",
+  copy:"复制邮箱地址",ig:"查看Instagram",copied:"邮箱地址已复制",copyFail:"请长按手动复制",
+  co:"（合著）"
+};
+D["zh-hant"]={
+  about:"我傾身靠近被邊緣化的存在與他們的故事，這樣生活著。",
+  quotes:[
+    {text:"如果不能一起獲得解放，\n我知道我的自由不過是幻象。",book:"我和兩個戀人一起生活"},
+    {text:"我只是說出了自己的經歷，世界卻打了個嗝。不知不覺間，我成了女性主義者。",book:"希望你一直感到不自在"},
+    {text:"透過書寫，我學到了：\n人不會被幾個關鍵詞固定，\n而是不斷變化、不確定的存在。",book:"希望你開始寫作"},
+    {text:"不是為了讓人蜷縮的話語，而是為了擁抱彼此的話語，我拿起麥克風。",book:"尋找隱藏的話語"},
+    {text:"一起書寫，不是與對方的資料，而是與他講述的故事建立關係。",book:"關係的話語"},
+    {text:"願那些無法輕易開口求助的人，不再有默默崩潰的夜晚。",book:"那時也錯，現在也錯",note:"摘自台灣專訪"},
+    {text:"我確實是個故事變態。\n一個熱愛因奇異而美麗的故事的變態，\n一個纏著別人講述被世界推開之故事的人。",book:"你是我的參考文獻"}
+  ],
+  credit:{"류한경":"Ryu Hangyeong"},
+  photoAlt:["洪承銀的側臉","坐在地上整理舊筆記本","在明信片上手寫","演講中"],
+  pub:EN0.pub,
+  books:{"당신이 계속 불편하면 좋겠습니다":"希望你一直感到不自在","당신이 글을 쓰면 좋겠습니다":"希望你開始寫作","두 명의 애인과 삽니다":"我和兩個戀人一起生活","숨은 말 찾기":"尋找隱藏的話語","관계의 말들":"關係的話語","그때도 틀리고 지금도 틀리다":"那時也錯，現在也錯","당신은 나의 참고문헌입니다":"你是我的參考文獻","소녀들":"少女們","우리는 밤마다 이야기가 되겠지":"我們每晚都會成為故事"},
+  src:{"한국일보":"韓國日報","시사IN":"SisaIN","여성동아":"女性東亞","뉴스앤조이":"NEWSNJOY","한겨레":"韓民族日報","한겨레21":"韓民族21","경향신문":"京鄉新聞","채널예스":"Channel YES","오마이뉴스":"OhmyNews","여성신문":"女性新聞","일다":"ILDA"},
+  press:{"작가의 서재":"作家的書房","‘민법이 정의한 가족’ 밖의 세 가족":"「民法所定義的家庭」之外的三個家庭","N개의 사랑 중 하나일 뿐":"只是N種愛中的一種","여성 문제 쉬쉬하는 한국교회에 균열 내려면":"如何在對女性問題噤聲的韓國教會中撬開裂縫","일상에서 살아남기, 가장 급진적인 혁명":"在日常中活下來，最激進的革命","낙태죄의 숨은 죄인은 국가다":"墮胎罪背後真正的罪人是國家","독립잡지 '젊은여자' 창간 인터뷰":"獨立雜誌《年輕女人》創刊專訪","홍승은의 소란한 문장":"洪承銀的喧鬧句子","홍승은의 무해한 말들":"洪承銀的無害之言","2030 #청년":"2030 #青年","홍승은의 페미니즘 책장":"洪承銀的女性主義書架","인문학카페36.5 질문교차로":"人文學咖啡館36.5 提問十字路口"},
+  topics:"女性主義寫作 · 照護的寫作 · 女性主義 · 他者的世界 · 質疑正常性 · 倫理的雜亂",
+  places:"國高中、大學、圖書館、地方政府、教師研習、書店、公民團體、電影節等",
+  pnote:"此外，自2016年起，在韓國各地的書店、圖書館、學校與團體舉辦講座和工作坊。如需完整的講座經歷，歡迎來信索取。",
+  cafeTitle:"不確定的寫作",
+  desc:"自2013年延續至今的「不確定的寫作」，不追求唯一正確的寫作方法。我們朝著細緻照護自己與世界的方向，和同伴們一起活出適合各自的寫作形態、節奏與過程。",
+  btn1:"前往寫作小組社群",btn2:"訂閱開課通知",
+  nh3:"課程通知",
+  empty:"寫作小組每年不定期開設三到四次。\n開課通知會先寄給已訂閱的朋友，並在Instagram上公布。",
+  note:"生而為人，我學到了「寫作」是傳遞溫柔的工具之一。而在你的文字裡，我目睹了如實面對生活、面對人與世界的光景。如果我們繼續這樣讀、這樣寫，是否就能更清楚地明白，我們為何會相遇？\n\n就這樣，歡迎一個稍微傾斜的人生，把疼痛、悲傷與憂鬱寫下來作為抵抗的方式，從中得到度過餘生的勇氣。今天，我期盼著這場悲傷而美麗、因悲傷而美麗的故事展覽能夠繼續下去。\n\n2.28　魯米",
+  noteAlt:"在寫作小組收到的手寫信",
+  lead:"邀稿、投稿、講座與課程，歡迎來信聯繫。",
+  copy:"複製電子郵件地址",ig:"查看Instagram",copied:"電子郵件地址已複製",copyFail:"請長按手動複製",
+  co:"（合著）"
+};
+
+/* 화면 글자(메뉴·제목 등) */
+var U={
+  ja:{code:"JA",menu:"日本語",name:"洪承銀",tag:"書く人・記録活動家",title:"ホン・スンウン 作家",nav:["紹介","著書","講座","連絡"],aboutH:"紹介",booksH:"著書",contactH:"お問い合わせ",sfx:"講座",co:"共著",g:{interview:"インタビュー",series:"連載",profile:"講師プロフィール"},focus:"講演・ワークショップの分野",venues:"主な講演先",photo:"写真",hero:"著書の一節",prev:"前の文",next:"次の文",close:"閉じる",bk:["『","』"],lang:"ja"},
+  "zh-hans":{code:"中文",menu:"简体中文",name:"洪承银",tag:"写作者 · 记录行动者",title:"洪承银 作家",nav:["简介","著作","课程","联系"],aboutH:"简介",booksH:"著作",contactH:"联系",sfx:"课程",co:"合著",g:{interview:"采访",series:"专栏",profile:"讲师简介"},focus:"讲座与工作坊领域",venues:"主要讲座地点",photo:"摄影",hero:"书中摘句",prev:"上一句",next:"下一句",close:"关闭",bk:["《","》"],lang:"zh-Hans"},
+  "zh-hant":{code:"中文",menu:"繁體中文",name:"洪承銀",tag:"寫作者 · 記錄行動者",title:"洪承銀 作家",nav:["簡介","著作","課程","聯繫"],aboutH:"簡介",booksH:"著作",contactH:"聯繫",sfx:"課程",co:"合著",g:{interview:"採訪",series:"專欄",profile:"講師簡介"},focus:"講座與工作坊領域",venues:"主要講座地點",photo:"攝影",hero:"書中摘句",prev:"上一句",next:"下一句",close:"關閉",bk:["《","》"],lang:"zh-Hant"}
+};
+var LIST=[["ko","KO","한국어"],["en","EN","English"],["ja","JA","日本語"],["zh-hans","中文","简体中文"],["zh-hant","中文","繁體中文"]];
+
+/* 글꼴은 그 언어를 고를 때만 불러오기 */
+var FONT={ja:"Noto+Serif+JP:wght@400;600&family=Noto+Sans+JP:wght@400;500","zh-hans":"Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@400;500","zh-hant":"Noto+Serif+TC:wght@400;600&family=Noto+Sans+TC:wght@400;500"},loaded={};
+function font(l){if(!FONT[l]||loaded[l])return;loaded[l]=1;var k=document.createElement("link");k.rel="stylesheet";k.href="https://fonts.googleapis.com/css2?family="+FONT[l]+"&display=swap";document.head.appendChild(k)}
+
+function q(s){return document.querySelector(s)}
+function cjk(l){
+  var u=U[l],d=D[l];
+  document.documentElement.lang=u.lang;
+  document.title=u.title;
+  $("logo").textContent=u.name;
+  $("idblock").innerHTML='<h1>'+esc(u.name)+'</h1><p class="tag">'+esc(u.tag)+'</p>';
+  [].forEach.call(document.querySelectorAll("#nav a"),function(a,i){a.textContent=u.nav[i]});
+  $("quotes").setAttribute("aria-label",u.hero);
+  $("qprev").setAttribute("aria-label",u.prev);$("qnext").setAttribute("aria-label",u.next);
+  var sl=$("stage").children;
+  CONFIG.quotes.forEach(function(qq,i){var e=d.quotes[i],c=sl[i]&&sl[i].querySelector("cite");if(c&&e)c.textContent=u.bk[0]+e.book+u.bk[1]+" "+qq.year+(e.note?" · "+e.note:"")});
+  $("aboutName").textContent=u.aboutH;
+  $("aboutText").textContent=d.about;
+  var cr=q("#phFrame .cr");if(cr&&cr.textContent)cr.textContent=u.photo+" · "+d.credit["류한경"];
+  [].forEach.call(document.querySelectorAll("#press .pg"),function(g){var s=g.querySelector(".pt .en");if(s)s.textContent=u.g[g.getAttribute("data-g")]||""});
+  var h4=document.querySelectorAll("#press .pf-b h4");if(h4[0])h4[0].textContent=u.focus;if(h4[1])h4[1].textContent=u.venues;
+  $("booksH").textContent=u.booksH;
+  var cb=q(".co-line b");if(cb)cb.textContent=u.co;
+  var h2=q("#class h2 .sfx");if(h2)h2.textContent=u.sfx;
+  $("contactH").textContent=u.contactH;
+  $("cLead").textContent=d.lead;
+  $("mailRow").setAttribute("aria-label",d.copy+" "+CONFIG.email);
+  var x=q("#lb .x");if(x)x.setAttribute("aria-label",u.close);
+}
+
+/* 언어 고르는 메뉴 (KO ▾) */
+var old=q(".lang"),box=document.createElement("div");box.className="lm";
+box.innerHTML='<button type="button" class="lm-b" aria-haspopup="true" aria-expanded="false"><span></span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button><ul class="lm-l" role="menu" hidden>'+LIST.map(function(x){return '<li role="none"><button type="button" role="menuitemradio" data-l="'+x[0]+'" lang="'+(U[x[0]]?U[x[0]].lang:x[0])+'">'+x[2]+'</button></li>'}).join("")+'</ul>';
+old.parentNode.replaceChild(box,old);
+var btn=box.querySelector(".lm-b"),ul=box.querySelector(".lm-l");
+function openM(o){ul.hidden=!o;btn.setAttribute("aria-expanded",o?"true":"false")}
+btn.addEventListener("click",function(e){e.stopPropagation();openM(ul.hidden)});
+document.addEventListener("click",function(e){if(!box.contains(e.target))openM(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")openM(false)});
+ul.addEventListener("click",function(e){var b=e.target.closest("button[data-l]");if(!b)return;var l=b.getAttribute("data-l");openM(false);applyLang(l);try{localStorage.setItem("lang",l)}catch(_){}});
+function mark(l){var c=LIST.filter(function(x){return x[0]===l})[0];btn.querySelector("span").textContent=c[1];btn.setAttribute("aria-label","Language: "+c[2]);
+  [].forEach.call(ul.querySelectorAll("button"),function(b){b.setAttribute("aria-checked",b.getAttribute("data-l")===l?"true":"false")})}
+
+/* applyLang 확장: ja·zh는 영어 틀 위에 그 언어 글을 얹음 */
+var prev=applyLang;
+applyLang=function(l){
+  if(!D[l]&&l!=="en")l="ko";
+  window.__L=l;
+  if(D[l]){EN=D[l];font(l);prev("en");cjk(l)}else{EN=EN0;prev(l)}
+  document.documentElement.classList.toggle("cjk",!!D[l]);
+  mark(l);
+};
+
+/* 처음 들어올 때: 고른 적이 있으면 그 언어, 없으면 브라우저 언어 */
+function pick(langs){
+  var c=null;try{c=(/[?&]lang=(ko|en|ja|zh-hans|zh-hant)/.exec(location.search)||[])[1]||localStorage.getItem("lang")}catch(e){}
+  if(c&&(c==="ko"||c==="en"||D[c]))return c;
+  var f=String((langs&&langs[0])||"ko").toLowerCase();
+  if(f.indexOf("ko")===0)return "ko";
+  if(f.indexOf("ja")===0)return "ja";
+  if(f.indexOf("zh")===0)return /hant|tw|hk|mo/.test(f)?"zh-hant":"zh-hans";
+  return "en";
+}
+window.__pickLang=pick;
+/* 사진이 돌아오며 붙는 'Photo ·' 글자도 그 언어로 */
+var crx=q("#phFrame .cr");if(crx)new MutationObserver(function(){var l=window.__L;if(U[l]&&/^Photo/.test(crx.textContent))crx.textContent=U[l].photo+" \u00B7 "+D[l].credit["류한경"]}).observe(crx,{childList:true,characterData:true,subtree:true});
+applyLang(pick(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]));
 })();
 </script>
 </body>
