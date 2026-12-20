@@ -478,7 +478,7 @@ html.en .pt .en{display:inline;font:500 15px/1 var(--sans);letter-spacing:.02em;
 .co-line a:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}
 .co-line i{font-style:normal;color:var(--sub)}
 @media(max-width:600px){
-  .grid{grid-template-columns:repeat(3,1fr)!important;column-gap:16px!important;row-gap:28px!important}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:20px!important;row-gap:32px!important}
   .card,.card:nth-child(5){grid-column:auto!important}
   .card b,.card .pub{position:static!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;clip:auto!important;white-space:normal!important}
   .card b{margin-top:10px!important;font-size:13px!important}
@@ -526,7 +526,8 @@ html.en .pt .en{display:inline;font:500 15px/1 var(--sans);letter-spacing:.02em;
   .co-line .sep{display:none}
   .co-line b{display:block;margin:0 0 4px}
 }
-@media(max-width:600px){.grid .card:last-child:nth-child(3n+1){grid-column:2!important}}
+/* 폰: 책 2열, 마지막 한 권은 가운데 */
+@media(max-width:600px){.grid .card:last-child:nth-child(odd){grid-column:1/-1!important;justify-self:center;width:calc(50% - 10px)}.card b{font-size:14px!important}}
 </style>
 </head>
 <body>
