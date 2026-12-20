@@ -440,12 +440,13 @@ h2{font:400 var(--fs-l)/1.4 var(--serif)}
 .quotes .arrow{color:var(--sub)}
 .quotes .arrow:hover{color:var(--green)}
 @media(max-width:600px){
-  .quotes .slider{grid-template-columns:1fr 48px 48px 1fr;row-gap:20px;column-gap:8px}
-  .quotes .stage{grid-column:1/-1;grid-row:1}
-  .quotes #qprev{grid-column:2;grid-row:2}.quotes #qnext{grid-column:3;grid-row:2}
-  .quotes .arrow{width:48px;height:48px}
-  .quotes .q blockquote{max-width:15em}
+  .quotes .slider{grid-template-columns:40px minmax(0,1fr) 40px;column-gap:4px;padding:0 8px}
+  .quotes .arrow{width:40px;height:56px}
+  .quotes .q blockquote{max-width:none;font-size:19px}
 }
+/* 넘길 때 위아래로 흔들리지 않게: 문장은 위쪽에 고정(칸 높이는 가장 긴 문장 기준) */
+.quotes .stage{align-items:start}
+.quotes .slide{align-self:start}
 
 /* ---------- 섹션 여백 통일 ---------- */
 .about,.books,.class,.contact{padding:var(--sec) 0!important}
@@ -952,6 +953,17 @@ function applyLang(l){
   }
   var _al=applyLang;applyLang=function(l){_al(l);v2lang()};
   v2lang();
+})();
+
+/* 폰에서 옆으로 넘길 때 화면이 위아래로 같이 움직이지 않게 */
+(function(){
+  var st=$("stage"),x0=0,y0=0,dir=null;
+  st.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;dir=null},{passive:true});
+  st.addEventListener("touchmove",function(e){
+    var dx=Math.abs(e.touches[0].clientX-x0),dy=Math.abs(e.touches[0].clientY-y0);
+    if(!dir&&(dx>6||dy>6))dir=dx>dy?"x":"y";
+    if(dir==="x"&&e.cancelable)e.preventDefault();
+  },{passive:false});
 })();
 </script>
 </body>
