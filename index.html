@@ -559,6 +559,16 @@ html.en .pt .en{display:inline;font:500 15px/1 var(--sans);letter-spacing:.02em;
 .pf img{will-change:opacity}
 /* 초록 화면 위에서는 막대도 같은 초록(지나가는 이름과 겹치지 않게) */
 .bar:not(.on){background:var(--green)!important}
+
+/* ---------- 여백 맞추기 ---------- */
+/* 공저 줄: 구분선 위아래 간격을 같게 */
+.co-line{margin-top:clamp(40px,5vw,56px)!important;padding-top:clamp(40px,5vw,56px)!important}
+.co-line b{margin-bottom:0!important}
+@media(max-width:600px){.co-line .cb:last-child a{padding-bottom:0}}
+/* 첫 화면: 이름을 보이는 초록 영역 한가운데로 */
+.hero{padding-bottom:48px!important}
+/* 소개(폰): 사진→제목, 글→목록 간격을 같게 */
+@media(max-width:820px){.about .wrap{gap:48px!important}.about .ab .press{margin-top:48px!important}}
 </style>
 </head>
 <body>
